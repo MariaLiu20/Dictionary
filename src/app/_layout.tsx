@@ -1,18 +1,33 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { SavedWordsProvider } from "@/components/SavedWordsContext";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SavedWordsProvider>
+      <Tabs screenOptions={{ tabBarActiveTintColor: "#A9813F" }}>
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: "Search",
+            tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="words"
+          options={{
+            title: "My Words",
+            tabBarIcon: ({ color, size }) => <Ionicons name="bookmarks" size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="quiz"
+          options={{
+            title: "Quiz",
+            tabBarIcon: ({ color, size }) => <Ionicons name="help-circle" size={size} />,
+          }}
+        />
+      </Tabs>
+    </SavedWordsProvider>
   );
 }

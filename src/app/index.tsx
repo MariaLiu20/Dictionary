@@ -1,98 +1,101 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import type * as Types from '../types';
+import { styles } from "@/constants/theme";
+import { useSavedWords } from "@/components/SavedWordsContext";
+import { lookupWord } from "@/services/dictionary";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+// ---------- Search tab ----------
+export default function SearchScreen() {
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<Types.Entry | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { words, saveWord } = useSavedWords();
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+
+  async function search() {
+    const term = query.trim().toLowerCase();
+    if (!term) return;
+    setError("");
+    setResult(null);
+
+    // Already saved? Reuse it instead of spending an API call (the API has a daily limit).
+    const cached = words.find((w) => w.word.toLowerCase() === term);
+    if (cached) {
+      setResult(cached);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      setResult(await lookupWord(term));
+    } catch (e: any) {
+      setError(e?.message ?? `Couldn't find "${term}".`);
+    }
+    setLoading(false);
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
+  const isSaved =
+    result !== null && words.some((w) => w.word.toLowerCase() === result.word.toLowerCase());
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View>
+      <View style={styles.searchRow}>
+        <TextInput
+          style={styles.input}
+          value={query}
+          onChangeText={setQuery}
+          placeholder="type a word..."
+          placeholderTextColor="#8A8572"
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          onSubmitEditing={search}
+        />
+        <Pressable style={styles.searchButton} onPress={search}>
+          <Text style={styles.searchButtonText}>Go</Text>
+        </Pressable>
+      </View>
+
+      {loading && <ActivityIndicator style={{ marginTop: 24 }} color={styles.searchButton.backgroundColor} />}
+      {error !== "" && !loading && <Text style={styles.error}>{error}</Text>}
+
+      {result && !loading && (
+        <View style={styles.card}>
+          <Text style={styles.word}>{result.word}</Text>
+          {result.phonetic !== "" && <Text style={styles.phonetic}>{result.phonetic}</Text>}
+          {result.partOfSpeech !== "" && (
+            <Text style={styles.partOfSpeech}>{result.partOfSpeech}</Text>
+          )}
+          <Text style={styles.definition}>{result.definition}</Text>
+          {result.otherDefinitions?.map((def, i) => (
+            <Text key={i} style={styles.otherDefinition}>
+              {i + 2}. {def}
+            </Text>
+          ))}
+          {result.example !== "" && <Text style={styles.example}>"{result.example}"</Text>}
+          <Text style={styles.credit}>Source: Merriam-Webster</Text>
+
+          <Pressable
+            style={[styles.saveButton, isSaved && styles.saveButtonDisabled]}
+            disabled={isSaved}
+            onPress={() => saveWord(result)}
+          >
+            <Text style={[styles.saveButtonText, isSaved && { color: "#8A8572" }]}>
+              {isSaved ? "saved to my words" : "Save Word"}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
   );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
