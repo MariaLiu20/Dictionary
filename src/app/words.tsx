@@ -23,20 +23,19 @@ export default function WordsScreen() {
     >
       <View style={styles.topbar}>
         <Text style={styles.title}>Saved words</Text>
-        <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "#d9f35b" }}>
-          <Text style={{ color: "#17211b", fontSize: 14, fontWeight: "800" }}>{words.length}</Text>
-        </View>
       </View>
 
       {words.length > 0 ? (
         <>
           <View style={styles.sectionHeading}>
             <View>
-              <Text style={styles.sectionTitle}>All saved words</Text>
               <Text style={styles.sectionSub}>{words.length} words in your library</Text>
             </View>
-            <Pressable onPress={() => setSortBy(sortBy === "date" ? "az" : sortBy === "az" ? "za" : "date")} style={{ alignItems: "flex-end" }}>
-              <Text style={{ color: "#68736c", fontSize: 9, fontWeight: "700", marginBottom: 4 }}>Sort by</Text>
+            <Pressable
+              onPress={() => setSortBy(sortBy === "date" ? "az" : sortBy === "az" ? "za" : "date")}
+              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+            >
+              <Text style={{ color: "#68736c", fontSize: 9, fontWeight: "700" }}>Sort by</Text>
               <Text style={{ borderWidth: 1, borderColor: "#dfe4df", borderRadius: 8, backgroundColor: "#fff", paddingHorizontal: 9, paddingVertical: 7, color: "#17211b", fontSize: 10, fontWeight: "700" }}>
                 {sortBy === "date" ? "Date added" : sortBy === "az" ? "A-Z" : "Z-A"}
               </Text>
