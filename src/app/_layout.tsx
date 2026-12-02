@@ -10,7 +10,7 @@ export default function RootLayout() {
           headerShown: false,
           tabBarActiveTintColor: "#17211b",
           tabBarInactiveTintColor: "#87908a",
-          tabBarLabelStyle: { fontSize: 9, fontWeight: "600", marginBottom: 4 },
+          tabBarLabelStyle: { fontSize: 9, fontWeight: "600"},
           tabBarStyle: {
             height: 78,
             paddingTop: 8,
