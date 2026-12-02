@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,

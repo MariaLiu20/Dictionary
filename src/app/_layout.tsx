@@ -10,21 +10,21 @@ export default function RootLayout() {
           name="index"
           options={{
             title: "Search",
-            tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} />,
+            tabBarIcon: ({ size }) => <Ionicons name="search" size={size} />,
           }}
         />
         <Tabs.Screen
           name="words"
           options={{
             title: "My Words",
-            tabBarIcon: ({ color, size }) => <Ionicons name="bookmarks" size={size} />,
+            tabBarIcon: ({ size }) => <Ionicons name="bookmarks" size={size} />,
           }}
         />
         <Tabs.Screen
           name="quiz"
           options={{
             title: "Quiz",
-            tabBarIcon: ({ color, size }) => <Ionicons name="help-circle" size={size} />,
+            tabBarIcon: ({ size }) => <Ionicons name="help-circle" size={size} />,
           }}
         />
       </Tabs>
