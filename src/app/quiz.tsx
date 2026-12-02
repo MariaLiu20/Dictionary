@@ -1,110 +1,108 @@
-import { styles } from "@/constants/theme";
-import { buildQuestion } from "@/services/quiz";
-import { Question, SavedWord } from "@/types";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+
 import { useSavedWords } from "@/components/SavedWordsContext";
+import { buildQuestion } from "@/services/quiz";
+import { styles } from "@/constants/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function QuizTab() {
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [selected, setSelected] = useState<SavedWord | null>(null);
+  const insets = useSafeAreaInsets();
   const [score, setScore] = useState({ right: 0, total: 0 });
+  const [revealed, setRevealed] = useState(false);
+  const [cardIndex, setCardIndex] = useState(0);
   const { words } = useSavedWords();
+  const question = useMemo(() => buildQuestion(words), [words]);
 
-  // Build a fresh question whenever the saved list changes size
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setQuestion(buildQuestion(words));
-      setSelected(null);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [words]);
-
-  function choose(option: SavedWord) {
-    if (selected || !question) return;
-    setSelected(option);
-    const isRight = option.word === question.correct.word;
-    setScore((s) => ({ right: s.right + (isRight ? 1 : 0), total: s.total + 1 }));
-  }
-
-  function next() {
-    setQuestion(buildQuestion(words));
-    setSelected(null);
+  function next(didKnow: boolean) {
+    if (didKnow) setScore((s) => ({ right: s.right + 1, total: s.total + 1 }));
+    setCardIndex((value) => (words.length ? (value + 1) % words.length : 0));
+    setRevealed(false);
   }
 
   if (words.length < 2) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top"]}>
-        <View style={[styles.content, { flex: 1 }]}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Daily quiz</Text>
-          </View>
-          <View style={styles.empty}>
-            <View style={styles.emptyIcon}>
-              <Ionicons name="school-outline" size={21} color="#274D3B" />
-            </View>
-            <Text style={styles.emptyTitle}>Need at least 2 saved words</Text>
-            <Text style={styles.emptySub}>Save a few more words, then come back to quiz yourself.</Text>
-          </View>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 15 }]}
+      >
+        <View style={styles.topbar}><Text style={styles.title}>Quiz time</Text></View>
+        <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>Need at least 2 saved words</Text>
+          <Text style={styles.emptySub}>Save a few more words, then come back to quiz yourself.</Text>
         </View>
-      </SafeAreaView>
+      </ScrollView>
     );
   }
 
   if (!question) return null;
+  const progress = words.length ? ((cardIndex + 1) / words.length) * 100 : 0;
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top"]}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.quizHeader}>
-          <Text style={styles.title}>Daily quiz</Text>
-          <View style={styles.quizScore}>
-            <Text style={styles.quizScoreNumber}>{score.right}/{score.total}</Text>
-            <Text style={styles.quizScoreLabel}>SCORE</Text>
-          </View>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.scrollContent,
+        { backgroundColor: "#fdfdfb", paddingTop: insets.top + 15 },
+      ]}
+    >
+      <View style={[styles.topbar, { alignItems: "center", marginBottom: 19 }]}>
+        <Text style={styles.title}>Quiz time</Text>
+        <View style={{ alignItems: "center" }}>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: "#17211b" }}>{score.right}</Text>
+          <Text style={{ color: "#68736c", fontSize: 9 }}>known</Text>
         </View>
+      </View>
 
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${score.total === 0 ? 8 : Math.min(100, 8 + score.total * 12)}%` }]} />
+      <View style={{ marginBottom: 22 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
+          <Text style={{ color: "#68736c", fontSize: 10, fontWeight: "600" }}>Card {cardIndex + 1} of {words.length}</Text>
+          <Text style={{ color: "#68736c", fontSize: 10, fontWeight: "600" }}>{Math.round(progress)}%</Text>
         </View>
-
-        <View style={styles.flashcard}>
-          <Text style={styles.cardLabel}>WHICH WORD MEANS...</Text>
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <Text style={[styles.definition, { marginTop: 0, textAlign: "center" }]}>{question.correct.definition}</Text>
-          </View>
-          <Text style={styles.tapHint}>Choose the best match below</Text>
+        <View style={{ height: 5, borderRadius: 999, backgroundColor: "#e2e6e2", overflow: "hidden" }}>
+          <View style={{ height: "100%", width: `${progress}%`, borderRadius: 999, backgroundColor: "#274d3b" }} />
         </View>
+      </View>
 
-        <View style={{ marginTop: 24, gap: 9 }}>
-          {question.options.map((option) => {
-            const isRight = option.word === question.correct.word;
-            const isChosen = selected?.word === option.word;
-            return (
-              <Pressable
-                key={option.word}
-                disabled={selected !== null}
-                onPress={() => choose(option)}
-                style={[
-                  styles.option,
-                  selected !== null && isRight && styles.optionRight,
-                  isChosen && !isRight && styles.optionWrong,
-                ]}
-              >
-                <Text style={styles.optionText}>{option.word}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {selected && (
-          <Pressable style={styles.nextButton} onPress={next}>
-            <Text style={styles.nextButtonText}>Next word</Text>
-          </Pressable>
+      <Pressable onPress={() => setRevealed(true)} style={{ minHeight: 375, borderWidth: 1.5, borderColor: "#17211b", borderRadius: 21, backgroundColor: "#fff", alignItems: "center", paddingHorizontal: 26, paddingVertical: 29, shadowColor: "#17211b", shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 7, height: 7 }, elevation: 6 }}>
+        <Text style={{ color: "#7a847e", fontSize: 9, fontWeight: "800", letterSpacing: 1.5 }}>{revealed ? "DEFINITION" : "WHAT DOES THIS MEAN?"}</Text>
+        {!revealed ? (
+          <>
+            <View style={{ marginTop: 86, flexDirection: "row", alignItems: "center", gap: 11 }}>
+              <Text style={{ color: "#17211b", fontSize: 34, fontWeight: "700", letterSpacing: -1.7 }}>{question.correct.word}</Text>
+              <View style={{ width: 37, height: 37, borderRadius: 19, borderWidth: 1, borderColor: "#dfe4df", alignItems: "center", justifyContent: "center" }}><Ionicons name="volume-medium-outline" size={20} color="#274d3b" /></View>
+            </View>
+            {question.correct.phonetic !== "" && <Text style={{ marginTop: 8, color: "#68736c", fontSize: 12 }}>{question.correct.phonetic}</Text>}
+            <Text style={{ marginTop: 15, borderRadius: 999, backgroundColor: "#eef1ed", color: "#274d3b", paddingHorizontal: 11, paddingVertical: 6, fontSize: 10, fontWeight: "700" }}>{question.correct.partOfSpeech}</Text>
+            <Text style={{ marginTop: "auto", color: "#7d8680", fontSize: 10 }}>Tap card to reveal</Text>
+          </>
+        ) : (
+          <>
+            <Text style={{ marginTop: 63, marginBottom: 28, color: "#17211b", fontSize: 22, lineHeight: 30, fontWeight: "600", letterSpacing: -0.7, textAlign: "center" }}>{question.correct.definition}</Text>
+            {question.correct.example !== "" && (
+              <View style={{ width: "100%", borderRadius: 11, backgroundColor: "#f5f4ef", padding: 15 }}>
+                <Text style={{ color: "#7b857e", fontSize: 8, fontWeight: "800", letterSpacing: 1.2 }}>IN A SENTENCE</Text>
+                <Text style={{ marginTop: 6, color: "#3d4942", fontFamily: "serif", fontSize: 12, lineHeight: 18, fontStyle: "italic" }}>“{question.correct.example}”</Text>
+              </View>
+            )}
+            <Text style={{ marginTop: "auto", color: "#7d8680", fontSize: 10 }}>How did you do?</Text>
+          </>
         )}
-      </ScrollView>
-    </SafeAreaView>
+      </Pressable>
+
+      {revealed && (
+        <View style={{ flexDirection: "row", gap: 9, marginTop: 25 }}>
+          <Pressable onPress={() => next(false)} style={{ flex: 1, height: 49, borderRadius: 12, borderWidth: 1, borderColor: "#17211b", alignItems: "center", justifyContent: "center", backgroundColor: "#fff" }}>
+            <Text style={{ color: "#17211b", fontSize: 12, fontWeight: "700" }}>Review again</Text>
+          </Pressable>
+          <Pressable onPress={() => next(true)} style={{ flex: 1.2, height: 49, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#d9f35b" }}>
+            <Ionicons name="checkmark" size={20} color="#17211b" />
+            <Text style={{ color: "#17211b", fontSize: 12, fontWeight: "700" }}>I knew it</Text>
+          </Pressable>
+        </View>
+      )}
+      <Text style={{ marginTop: 15, color: "#7d8580", fontSize: 9, textAlign: "center" }}>Take your time. Recall the meaning before you reveal it.</Text>
+    </ScrollView>
   );
 }

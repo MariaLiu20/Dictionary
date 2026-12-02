@@ -8,18 +8,16 @@ export default function RootLayout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: "#17211B",
-          tabBarInactiveTintColor: "#87908A",
+          tabBarActiveTintColor: "#17211b",
+          tabBarInactiveTintColor: "#87908a",
+          tabBarLabelStyle: { fontSize: 9, fontWeight: "600", marginBottom: 4 },
           tabBarStyle: {
             height: 78,
             paddingTop: 8,
-            paddingBottom: 10,
-            borderTopColor: "#DFE4DF",
-            backgroundColor: "#FDFDFB",
+            borderTopColor: "#dfe4df",
+            backgroundColor: "#fdfdfb",
           },
-          tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
-        }}
-      >
+        }}>
         <Tabs.Screen
           name="index"
           options={{
