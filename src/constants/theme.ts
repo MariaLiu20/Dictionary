@@ -64,75 +64,78 @@ export const Spacing = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
-const INK = "#23261F";
-const PAPER = "#F1ECDE";
-const CARD = "#FFFDF7";
-const BORDER = "#D8D0BA";
-const BRASS = "#A9813F";
+const INK = "#17211B";
+const PAPER = "#FDFDFB";
+const CREAM = "#F5F4EF";
+const CARD = "#FFFFFF";
+const BORDER = "#DFE4DF";
+const MUTED = "#68736C";
+const LIME = "#D9F35B";
+const GREEN = "#274D3B";
 const RED = "#8B3A3A";
-const GREEN = "#3F6659";
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: PAPER },
-  header: { paddingHorizontal: 20, paddingTop: 12, borderBottomWidth: 1, borderColor: BORDER },
-  title: { fontSize: 26, fontWeight: "600", color: INK },
-  tagline: { fontSize: 13, color: "#6B6754", marginTop: 2 },
-  tabRow: { flexDirection: "row", marginTop: 12 },
-  tab: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 2, borderColor: "transparent" },
-  tabActive: { borderColor: BRASS },
-  tabText: { fontSize: 12, color: "#8A8572", letterSpacing: 0.5 },
-  tabTextActive: { color: INK, fontWeight: "600" },
-  body: { flex: 1, padding: 20 },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 32 },
+  header: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 16, marginBottom: 22 },
+  title: { maxWidth: 270, fontSize: 28, lineHeight: 32, fontWeight: "800", letterSpacing: -1.2, color: INK },
+  headerButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD },
 
-  searchRow: { flexDirection: "row", gap: 8 },
-  input: {
-    flex: 1,
-    backgroundColor: CARD,
-    borderWidth: 1,
-    borderColor: INK,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: INK,
-  },
-  searchButton: { backgroundColor: INK, paddingHorizontal: 18, justifyContent: "center" },
-  searchButtonText: { color: PAPER, fontWeight: "600" },
-  error: { marginTop: 24, color: RED },
+  searchRow: { height: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 15, borderRadius: 15, borderWidth: 1.5, borderColor: INK, backgroundColor: CARD, shadowColor: INK, shadowOffset: { width: 3, height: 3 }, shadowOpacity: 1, shadowRadius: 0, elevation: 3 },
+  input: { flex: 1, minWidth: 0, fontSize: 14, color: INK },
+  searchButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: LIME },
+  searchButtonText: { color: INK, fontWeight: "800" },
+  error: { marginTop: 18, color: RED, fontSize: 13 },
 
-  card: { marginTop: 20, padding: 18, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER },
-  word: { fontSize: 30, fontWeight: "600", color: INK },
-  phonetic: { fontSize: 14, color: "#6B6754", marginTop: 2 },
-  partOfSpeech: { fontSize: 12, color: BRASS, textTransform: "uppercase", marginTop: 10, letterSpacing: 0.5 },
-  definition: { fontSize: 16, color: INK, marginTop: 6, lineHeight: 22 },
-  otherDefinition: { fontSize: 14, color: "#6B6754", marginTop: 6, lineHeight: 20 },
-  example: { fontSize: 14, color: "#6B6754", fontStyle: "italic", marginTop: 8 },
-  credit: { fontSize: 11, color: "#8A8572", marginTop: 12 },
-  saveButton: { marginTop: 16, backgroundColor: GREEN, paddingVertical: 10, alignItems: "center" },
-  saveButtonDisabled: { backgroundColor: "#E4DFCC" },
-  saveButtonText: { color: PAPER, fontWeight: "600" },
+  sectionHeading: { marginTop: 26, marginBottom: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  sectionTitle: { fontSize: 17, fontWeight: "800", letterSpacing: -0.3, color: INK },
+  sectionSub: { marginTop: 2, fontSize: 11, color: MUTED },
 
-  empty: { alignItems: "center", paddingVertical: 60 },
-  emptyTitle: { fontSize: 18, color: INK },
-  emptySub: { fontSize: 13, color: "#6B6754", marginTop: 6, textAlign: "center" },
+  card: { marginTop: 20, padding: 17, borderRadius: 16, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD },
+  wordTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  word: { flexShrink: 1, fontSize: 22, lineHeight: 26, fontWeight: "800", letterSpacing: -0.8, color: INK },
+  phonetic: { fontSize: 12, color: MUTED, marginTop: 3 },
+  partOfSpeech: { marginTop: 12, fontSize: 10, color: GREEN, textTransform: "uppercase", letterSpacing: 1.2, fontWeight: "800" },
+  definition: { fontSize: 15, lineHeight: 22, color: INK, marginTop: 6 },
+  otherDefinition: { fontSize: 13, lineHeight: 19, color: MUTED, marginTop: 6 },
+  example: { marginTop: 12, padding: 10, borderRadius: 8, backgroundColor: CREAM, fontSize: 12, lineHeight: 17, color: MUTED, fontStyle: "italic" },
+  credit: { marginTop: 10, fontSize: 10, color: "#87908A" },
+  saveButton: { height: 48, marginTop: 16, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: GREEN },
+  saveButtonDisabled: { borderWidth: 1, borderColor: INK, backgroundColor: LIME },
+  saveButtonText: { color: CARD, fontSize: 13, fontWeight: "800" },
 
-  listItem: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    padding: 12,
-    backgroundColor: CARD,
-    borderWidth: 1,
-    borderColor: BORDER,
-    gap: 12,
-  },
-  listWord: { fontSize: 18, fontWeight: "600", color: INK },
-  listDef: { fontSize: 14, color: "#6B6754", marginTop: 2 },
-  deleteText: { color: RED, fontSize: 13 },
+  empty: { flex: 1, minHeight: 300, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
+  emptyIcon: { width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24, backgroundColor: CREAM, marginBottom: 12 },
+  emptyTitle: { fontSize: 16, fontWeight: "800", color: INK },
+  emptySub: { maxWidth: 260, marginTop: 5, fontSize: 12, lineHeight: 18, color: MUTED, textAlign: "center" },
 
-  score: { fontSize: 13, color: "#6B6754" },
-  option: { padding: 14, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER },
-  optionRight: { backgroundColor: "#E7EFEA", borderColor: GREEN },
-  optionWrong: { backgroundColor: "#F3E4E4", borderColor: RED },
-  optionText: { fontSize: 17, color: INK },
-  nextButton: { marginTop: 16, backgroundColor: INK, paddingVertical: 12, alignItems: "center" },
-  nextButtonText: { color: PAPER, fontWeight: "600" },
+  listItem: { flexDirection: "row", alignItems: "flex-start", padding: 17, borderRadius: 4, borderWidth: 1, borderLeftWidth: 3, borderLeftColor: GREEN, borderColor: BORDER, backgroundColor: CARD, gap: 12 },
+  listIndex: { paddingTop: 3, color: "#8B948E", fontSize: 9, fontWeight: "800", letterSpacing: 0.8 },
+  listWord: { fontSize: 18, fontWeight: "800", letterSpacing: -0.5, color: INK },
+  listMeta: { marginTop: 3, fontSize: 10, color: GREEN, fontWeight: "700" },
+  listDef: { marginTop: 8, fontSize: 12, lineHeight: 18, color: "#3D4942" },
+  deleteButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9, borderWidth: 1, borderColor: BORDER },
+
+  score: { fontSize: 13, color: MUTED },
+  quizHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  quizScore: { alignItems: "center" },
+  quizScoreNumber: { fontSize: 18, fontWeight: "800", color: INK },
+  quizScoreLabel: { fontSize: 9, color: MUTED },
+  progressTrack: { height: 5, overflow: "hidden", borderRadius: 999, backgroundColor: "#E2E6E2", marginBottom: 22 },
+  progressFill: { height: "100%", borderRadius: 999, backgroundColor: GREEN },
+  flashcard: { minHeight: 340, alignItems: "center", padding: 24, borderRadius: 21, borderWidth: 1.5, borderColor: INK, backgroundColor: CARD, shadowColor: INK, shadowOffset: { width: 7, height: 7 }, shadowOpacity: 1, shadowRadius: 0, elevation: 4 },
+  cardLabel: { color: "#7A847E", fontSize: 9, lineHeight: 12, fontWeight: "800", letterSpacing: 1.5 },
+  flashWordRow: { marginTop: 70, flexDirection: "row", alignItems: "center", gap: 10 },
+  flashWord: { fontSize: 34, lineHeight: 40, fontWeight: "800", letterSpacing: -1.5, color: INK },
+  flashPronunciation: { marginTop: 8, fontSize: 12, color: MUTED },
+  partPill: { marginTop: 14, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: CREAM, color: GREEN, fontSize: 10, fontWeight: "800" },
+  tapHint: { marginTop: "auto", fontSize: 10, color: "#7D8680" },
+
+  option: { minHeight: 52, justifyContent: "center", paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: CARD },
+  optionRight: { borderColor: GREEN, backgroundColor: "#EAF1EC" },
+  optionWrong: { borderColor: RED, backgroundColor: "#F3E4E4" },
+  optionText: { fontSize: 14, color: INK },
+  nextButton: { height: 49, marginTop: 16, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: LIME },
+  nextButtonText: { color: INK, fontSize: 13, fontWeight: "800" },
 });

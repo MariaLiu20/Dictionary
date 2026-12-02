@@ -1,11 +1,7 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import type * as Types from '../types';
 import { styles } from "@/constants/theme";
 import { useSavedWords } from "@/components/SavedWordsContext";
@@ -46,54 +42,76 @@ export default function SearchScreen() {
     result !== null && words.some((w) => w.word.toLowerCase() === result.word.toLowerCase());
 
   return (
-    <View>
-      <View style={styles.searchRow}>
-        <TextInput
-          style={styles.input}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="type a word..."
-          placeholderTextColor="#8A8572"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          onSubmitEditing={search}
-        />
-        <Pressable style={styles.searchButton} onPress={search}>
-          <Text style={styles.searchButtonText}>Go</Text>
-        </Pressable>
-      </View>
-
-      {loading && <ActivityIndicator style={{ marginTop: 24 }} color={styles.searchButton.backgroundColor} />}
-      {error !== "" && !loading && <Text style={styles.error}>{error}</Text>}
-
-      {result && !loading && (
-        <View style={styles.card}>
-          <Text style={styles.word}>{result.word}</Text>
-          {result.phonetic !== "" && <Text style={styles.phonetic}>{result.phonetic}</Text>}
-          {result.partOfSpeech !== "" && (
-            <Text style={styles.partOfSpeech}>{result.partOfSpeech}</Text>
-          )}
-          <Text style={styles.definition}>{result.definition}</Text>
-          {result.otherDefinitions?.map((def, i) => (
-            <Text key={i} style={styles.otherDefinition}>
-              {i + 2}. {def}
-            </Text>
-          ))}
-          {result.example !== "" && <Text style={styles.example}>"{result.example}"</Text>}
-          <Text style={styles.credit}>Source: Merriam-Webster</Text>
-
-          <Pressable
-            style={[styles.saveButton, isSaved && styles.saveButtonDisabled]}
-            disabled={isSaved}
-            onPress={() => saveWord(result)}
-          >
-            <Text style={[styles.saveButtonText, isSaved && { color: "#8A8572" }]}>
-              {isSaved ? "saved to my words" : "Save Word"}
-            </Text>
+    <SafeAreaView style={styles.screen} edges={["top"]}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Expand your vocabulary</Text>
+          <Pressable style={styles.headerButton} onPress={() => setQuery("")}>
+            <Ionicons name="time-outline" size={18} color="#17211B" />
           </Pressable>
         </View>
-      )}
-    </View>
+
+        <View style={styles.searchRow}>
+          <Ionicons name="search-outline" size={18} color="#68736C" />
+          <TextInput
+            style={styles.input}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search dictionary"
+            placeholderTextColor="#8B938E"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            onSubmitEditing={search}
+          />
+          <Pressable style={styles.searchButton} onPress={search}>
+            <Ionicons name="arrow-forward" size={16} color="#17211B" />
+          </Pressable>
+        </View>
+
+        {loading && <ActivityIndicator style={{ marginTop: 24 }} color="#274D3B" />}
+        {error !== "" && !loading && <Text style={styles.error}>{error}</Text>}
+
+        {result && !loading && (
+          <>
+            <View style={styles.sectionHeading}>
+              <View>
+                <Text style={styles.sectionTitle}>Word of the moment</Text>
+                <Text style={styles.sectionSub}>Dictionary result</Text>
+              </View>
+            </View>
+            <View style={styles.card}>
+              <View style={styles.wordTop}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.word}>{result.word}</Text>
+                  {result.phonetic !== "" && <Text style={styles.phonetic}>{result.phonetic}</Text>}
+                </View>
+                <Pressable
+                  style={[styles.headerButton, isSaved && { backgroundColor: "#D9F35B", borderColor: "#17211B" }]}
+                  disabled={isSaved}
+                  onPress={() => saveWord(result)}
+                >
+                  <Ionicons name={isSaved ? "checkmark" : "bookmark-outline"} size={18} color="#17211B" />
+                </Pressable>
+              </View>
+              {result.partOfSpeech !== "" && <Text style={styles.partOfSpeech}>{result.partOfSpeech}</Text>}
+              <Text style={styles.definition}>{result.definition}</Text>
+              {result.otherDefinitions?.map((def, i) => (
+                <Text key={i} style={styles.otherDefinition}>{i + 2}. {def}</Text>
+              ))}
+              {result.example !== "" && <Text style={styles.example}>&ldquo;{result.example}&rdquo;</Text>}
+              <Text style={styles.credit}>Source: Merriam-Webster</Text>
+              <Pressable
+                style={[styles.saveButton, isSaved && styles.saveButtonDisabled]}
+                disabled={isSaved}
+                onPress={() => saveWord(result)}
+              >
+                <Text style={[styles.saveButtonText, isSaved && { color: "#17211B" }]}>{isSaved ? "Saved to my words" : "Save word"}</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }

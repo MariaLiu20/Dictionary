@@ -5,7 +5,21 @@ import { SavedWordsProvider } from "@/components/SavedWordsContext";
 export default function RootLayout() {
   return (
     <SavedWordsProvider>
-      <Tabs screenOptions={{ tabBarActiveTintColor: "#A9813F" }}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: "#17211B",
+          tabBarInactiveTintColor: "#87908A",
+          tabBarStyle: {
+            height: 78,
+            paddingTop: 8,
+            paddingBottom: 10,
+            borderTopColor: "#DFE4DF",
+            backgroundColor: "#FDFDFB",
+          },
+          tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
+        }}
+      >
         <Tabs.Screen
           name="index"
           options={{
